@@ -119,21 +119,21 @@ def add_circle(slide, x, y, d, fill, outline=None):
 def build_pptx():
     prs=Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
     blank=prs.slide_layouts[6]
-    # Dramatic cover with a bespoke typographic composition.
+    # Cover: quiet archival paper meets a strong typographic title.
     s=prs.slides.add_slide(blank); s.background.fill.solid(); s.background.fill.fore_color.rgb=DARK
     rect(s,9.25,0,4.083,7.5,BURG,False)
     rect(s,9.48,.22,3.63,7.06,DARK,False)
     for k in range(7):
-        add_rule(s,9.83+k*.39,.72,9.83+k*.39,6.72,RGBColor(52,61,65),.55)
+        add_rule(s,9.83+k*.39,.72,9.83+k*.39,6.72,RGBColor(92,96,91),.55)
     add_text(s,"БОЛЬШАЯ ЛИТЕРАТУРНАЯ ЭПОХА     /     1801—1900",.82,.62,7.8,.28,9,GOLD,True)
     add_rule(s,.84,1.12,2.1,1.12,GOLD,2)
     add_text(s,"Литературное\nискусство",.82,1.55,8.2,1.75,43,WHITE,True,font="Georgia")
     add_text(s,"XIX века",.87,3.42,6,.64,30,GOLD,True,font="Georgia")
-    add_text(s,"РОМАНТИЗМ  ·  РЕАЛИЗМ  ·  НОВЫЕ ХУДОЖЕСТВЕННЫЕ МИРЫ",.9,4.35,7.9,.36,10,RGBColor(208,211,207),True)
-    rect(s,.9,5.12,6.9,.012,RGBColor(75,83,84),False)
-    add_text(s,"ПУТЕШЕСТВИЕ ПО ЛИТЕРАТУРЕ, ИЗМЕНИВШЕЙ МИР",.9,5.42,7.2,.3,9,RGBColor(184,190,187),True)
+    add_text(s,"РОМАНТИЗМ  ·  РЕАЛИЗМ  ·  НОВЫЕ ХУДОЖЕСТВЕННЫЕ МИРЫ",.9,4.35,7.9,.36,10,RGBColor(225,224,216),True)
+    rect(s,.9,5.12,6.9,.012,RGBColor(105,108,101),False)
+    add_text(s,"ПУТЕШЕСТВИЕ ПО ЛИТЕРАТУРЕ, ИЗМЕНИВШЕЙ МИР",.9,5.42,7.2,.3,9,RGBColor(213,210,201),True)
     add_text(s,"Выполнил: "+AUTHOR,.9,6.35,5.8,.25,10,WHITE,True)
-    add_text(s,"Проверила: "+REVIEWER,.9,6.7,6.5,.25,9,RGBColor(190,195,191))
+    add_text(s,"Проверила: "+REVIEWER,.9,6.7,6.5,.25,9,RGBColor(220,216,207))
     add_circle(s,10.28,1.1,2.0,BURG,GOLD)
     add_text(s,"XIX",10.28,1.72,2,.55,31,WHITE,True,PP_ALIGN.CENTER,"Georgia")
     add_text(s,"ВЕК",10.28,2.35,2,.25,9,GOLD,True,PP_ALIGN.CENTER)
@@ -142,13 +142,33 @@ def build_pptx():
         yy=3.92+i*.62
         add_text(s,a,10.05,yy,.35,.24,9,GOLD,True,font="Georgia")
         add_text(s,b,10.55,yy,2.1,.24,9,WHITE,True)
-    add_text(s,"50 СТРАНИЦ О ЛИТЕРАТУРЕ И ЧЕЛОВЕКЕ",10.05,6.28,2.5,.48,8,RGBColor(194,199,194),True)
+    add_text(s,"50 СЛАЙДОВ О ЛИТЕРАТУРЕ И ЧЕЛОВЕКЕ",10.05,6.28,2.5,.48,8,RGBColor(220,216,207),True)
+
+    accents=[BURG,SAGE,BLUE]
+    fills=[PALE,SOFT,RGBColor(232,235,227)]
+    def add_card(slide,x,y,w,h,index,heading,body,variant=0,large=False):
+        rect(slide,x,y,w,h,fills[variant%3],True)
+        add_circle(slide,x+.20,y+.18,.46,accents[variant%3])
+        add_text(slide,str(index).zfill(2),x+.20,y+.31,.46,.15,8.5,WHITE,True,PP_ALIGN.CENTER,"Georgia")
+        head_size=17 if large else 12.5
+        head_y=y+.78 if large else y+.28
+        body_y=y+1.34 if large else y+.72
+        body_h=max(.34,h-(body_y-y)-.18)
+        add_text(slide,heading,x+.22,head_y,w-.44,.48,head_size,INK,True,font="Georgia")
+        if large:
+            add_rule(slide,x+.22,y+1.12,x+w-.22,y+1.12,RGBColor(205,197,182),.8)
+        add_text(slide,body,x+.22,body_y,w-.44,body_h,9.1 if large else 8.7,MUTED)
+
+    def add_focus(slide,lead_text,y=5.72,h=.72):
+        rect(slide,.56,y,12.02,h,DARK,True)
+        add_text(slide,"В ФОКУСЕ",.82,y+.23,1.05,.18,8,GOLD,True)
+        insight=lead_text if len(lead_text)<155 else lead_text[:152].rsplit(" ",1)[0]+"…"
+        add_text(slide,insight,2.0,y+.17,9.95,.38,8.7,WHITE)
 
     total=len(SLIDES)
     for n,(title,lead,points) in enumerate(SLIDES,start=2):
         page=n-1
         s=prs.slides.add_slide(blank); s.background.fill.solid(); s.background.fill.fore_color.rgb=BG
-        # Left chapter rail and oversized folio.
         rect(s,0,0,.16,7.5,BURG,False)
         add_text(s,"XIX",.34,.32,.65,.28,10,BURG,True,font="Georgia")
         add_text(s,"ЛИТЕРАТУРА  /  ИСТОРИЯ И ИДЕИ",1.08,.36,6.7,.2,8,MUTED,True)
@@ -156,32 +176,64 @@ def build_pptx():
         add_rule(s,.38,.78,12.62,.78,PALE,.9)
         add_text(s,title,.52,1.02,11.3,.66,25,INK,True,font="Georgia")
         add_text(s,lead,.56,1.78,11.4,.68,12,MUTED)
-        # Strong editorial label, then three deeper content panels.
-        rect(s,.56,2.62,.12,.31,BURG,False)
-        add_text(s,"ГЛАВНЫЕ ИДЕИ",.82,2.66,2.4,.2,8,BURG,True)
-        card_y=3.05; card_h=2.35; card_w=3.86; gap=.22
-        for j,(head,body) in enumerate(points):
-            x=.56+j*(card_w+gap)
-            fill=[PALE,SOFT,RGBColor(232,235,227)][j]
-            rect(s,x,card_y,card_w,card_h,fill,True)
-            add_circle(s,x+.22,card_y+.2,.48,[BURG,SAGE,BLUE][j])
-            add_text(s,str(j+1).zfill(2),x+.22,card_y+.33,.48,.16,9,WHITE,True,PP_ALIGN.CENTER,"Georgia")
-            add_text(s,head,x+.22,card_y+.82,card_w-.44,.43,14,INK,True,font="Georgia")
-            add_rule(s,x+.22,card_y+1.34,x+card_w-.22,card_y+1.34,RGBColor(205,197,182),.8)
-            # More generous copy area and explicit explanatory label.
-            add_text(s,"КЛЮЧЕВОЙ АСПЕКТ",x+.22,card_y+1.49,card_w-.44,.17,7,[BURG,SAGE,BLUE][j],True)
-            add_text(s,body,x+.22,card_y+1.73,card_w-.44,.52,9.2,MUTED)
-        # Bottom insight panel turns the slide into a designed editorial spread.
-        rect(s,.56,5.68,12.02,.82,DARK,True)
-        add_text(s,"В ФОКУСЕ",.82,5.9,1.05,.18,8,GOLD,True)
-        insight=lead if len(lead)<155 else lead[:152].rsplit(" ",1)[0]+"…"
-        add_text(s,insight,2.0,5.84,9.95,.38,9,WHITE)
+        layout=(page-1)%4
+
+        if layout==0:
+            # Classic three-part editorial spread.
+            rect(s,.56,2.62,.12,.31,BURG,False)
+            add_text(s,"ГЛАВНЫЕ ИДЕИ",.82,2.66,2.4,.2,8,BURG,True)
+            card_y=3.05; card_h=2.35; card_w=3.86; gap=.22
+            for j,(head,body) in enumerate(points):
+                x=.56+j*(card_w+gap)
+                add_card(s,x,card_y,card_w,card_h,j+1,head,body,j)
+            add_focus(s,lead,5.68,.82)
+
+        elif layout==1:
+            # A strong introductory column with three compact reading rows.
+            rect(s,.56,2.55,3.38,3.02,SOFT,True)
+            add_text(s,"КОНТЕКСТ ЭПОХИ",.84,2.82,2.7,.22,8,BURG,True)
+            add_text(s,"XIX",.82,3.18,2.7,.72,38,PALE,True,font="Georgia")
+            add_rule(s,.84,4.02,3.62,4.02,RGBColor(205,197,182),1)
+            add_text(s,lead,.84,4.2,2.78,1.08,10.2,INK)
+            for j,(head,body) in enumerate(points):
+                y=2.55+j*1.02
+                rect(s,4.18,y,8.4,.88,fills[j],True)
+                add_circle(s,4.4,y+.2,.46,accents[j])
+                add_text(s,str(j+1).zfill(2),4.4,y+.33,.46,.15,8,WHITE,True,PP_ALIGN.CENTER,"Georgia")
+                add_text(s,head,5.05,y+.13,2.35,.28,12,INK,True,font="Georgia")
+                add_text(s,body,7.48,y+.12,4.8,.58,8.6,MUTED)
+            add_focus(s,lead,5.78,.72)
+
+        elif layout==2:
+            # One dominant idea supported by two smaller side notes.
+            add_card(s,.56,2.58,7.55,2.92,1,points[0][0],points[0][1],0,True)
+            add_card(s,8.38,2.58,4.2,1.34,2,points[1][0],points[1][1],1)
+            add_card(s,8.38,4.16,4.2,1.34,3,points[2][0],points[2][1],2)
+            add_focus(s,lead,5.72,.78)
+
+        else:
+            # A large editorial introduction above a three-part lower sequence.
+            rect(s,.56,2.55,7.42,1.38,PALE,True)
+            add_text(s,"«",.82,2.63,.5,.55,34,BURG,True,font="Georgia")
+            add_text(s,lead,.82,3.12,6.78,.62,11,INK,False,font="Georgia")
+            rect(s,8.2,2.55,4.38,1.38,SOFT,True)
+            add_text(s,"ИДЕЯ СТОЛЕТИЯ",8.48,2.78,3.7,.2,8,BURG,True)
+            add_text(s,"Личность · общество · время",8.48,3.13,3.7,.45,13,INK,True,font="Georgia")
+            card_y=4.2; card_h=1.45; card_w=3.86; gap=.22
+            for j,(head,body) in enumerate(points):
+                x=.56+j*(card_w+gap)
+                rect(s,x,card_y,card_w,card_h,fills[j],True)
+                add_text(s,str(j+1).zfill(2),x+.2,card_y+.17,.45,.18,9,accents[j],True,font="Georgia")
+                add_text(s,head,x+.2,card_y+.43,card_w-.4,.34,11,INK,True,font="Georgia")
+                add_text(s,body,x+.2,card_y+.84,card_w-.4,.48,8.1,MUTED)
+            add_focus(s,lead,5.82,.68)
+
         add_rule(s,.56,6.75,12.58,6.75,PALE,.8)
         add_text(s,"ЛИТЕРАТУРНОЕ НАСЛЕДИЕ  ·  XIX СТОЛЕТИЕ",.58,6.94,5.5,.18,7,MUTED,True)
         add_text(s,f"{page:02d}  /  {total}",11.2,6.91,1.35,.2,8,BURG,True,PP_ALIGN.RIGHT)
         rect(s,.56,7.24,12.02,.035,PALE,False)
         rect(s,.56,7.24,12.02*page/total,.035,BURG,False)
-    assert len(prs.slides)==50
+    assert len(prs.slides)==50, f"Expected 50 slides, got {len(prs.slides)}"
     prs.save(os.path.join(OUT,"Literaturnoe-iskusstvo-XIX-veka.pptx"))
 
 def build_pdf():
