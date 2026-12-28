@@ -1,4 +1,4 @@
-name: Build presentation
+name: Build presentation — editorial design validation
 
 on:
   push:
