@@ -148,16 +148,16 @@ def build_pptx():
     fills=[PALE,SOFT,RGBColor(232,235,227)]
     def add_card(slide,x,y,w,h,index,heading,body,variant=0,large=False):
         rect(slide,x,y,w,h,fills[variant%3],True)
-        add_circle(slide,x+.20,y+.18,.46,accents[variant%3])
-        add_text(slide,str(index).zfill(2),x+.20,y+.31,.46,.15,8.5,WHITE,True,PP_ALIGN.CENTER,"Georgia")
-        head_size=17 if large else 12.5
-        head_y=y+.78 if large else y+.28
-        body_y=y+1.34 if large else y+.72
-        body_h=max(.34,h-(body_y-y)-.18)
-        add_text(slide,heading,x+.22,head_y,w-.44,.48,head_size,INK,True,font="Georgia")
         if large:
+            add_circle(slide,x+.20,y+.18,.46,accents[variant%3])
+            add_text(slide,str(index).zfill(2),x+.20,y+.31,.46,.15,8.5,WHITE,True,PP_ALIGN.CENTER,"Georgia")
+            add_text(slide,heading,x+.22,y+.78,w-.44,.48,17,INK,True,font="Georgia")
             add_rule(slide,x+.22,y+1.12,x+w-.22,y+1.12,RGBColor(205,197,182),.8)
-        add_text(slide,body,x+.22,body_y,w-.44,body_h,9.1 if large else 8.7,MUTED)
+            add_text(slide,body,x+.22,y+1.34,w-.44,max(.45,h-1.52),9.1,MUTED)
+        else:
+            add_text(slide,str(index).zfill(2),x+.22,y+.12,.35,.16,8,accents[variant%3],True,font="Georgia")
+            add_text(slide,heading,x+.22,y+.34,w-.44,.3,11.2,INK,True,font="Georgia")
+            add_text(slide,body,x+.22,y+.72,w-.44,max(.3,h-.84),8.5,MUTED)
 
     def add_focus(slide,lead_text,y=5.72,h=.72):
         rect(slide,.56,y,12.02,h,DARK,True)
