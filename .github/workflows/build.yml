@@ -2,7 +2,7 @@ name: Build presentation
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'design/**']
     paths:
       - "scripts/**"
       - ".github/workflows/build.yml"
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -54,16 +54,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish downloadable release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          TAG="v1.2.0"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
-          else
-            gh release create "$TAG" dist/* \
-              --title "Литературное искусство XIX века — расширенное оформление, 50 слайдов" \
-              --notes "Новая редакция с более насыщенной журнальной композицией, крупной типографикой, цветными информационными блоками и расширенной визуальной иерархией. 50 слайдов на русском языке в форматах PowerPoint и PDF. Автор: Вазюля Алексей. Проверила: Джилбаева Галина Кабдешевна."
-          fi
