@@ -179,7 +179,9 @@ def build_pdf():
             ("LEFTPADDING",(0,0),(-1,-1),16),("RIGHTPADDING",(0,0),(-1,-1),16),
             ("TOPPADDING",(0,0),(-1,-1),14),("BOTTOMPADDING",(0,0),(-1,-1),14)
         ]))
-        story += [table,PageBreak()]
+        story.append(table)
+        if n < 50:
+            story.append(PageBreak())
     doc=SimpleDocTemplate(os.path.join(OUT,"Literaturnoe-iskusstvo-XIX-veka.pdf"),pagesize=page,
         rightMargin=.55*inch,leftMargin=.55*inch,topMargin=.5*inch,bottomMargin=.55*inch,
         title="Литературное искусство XIX века",author=AUTHOR)
