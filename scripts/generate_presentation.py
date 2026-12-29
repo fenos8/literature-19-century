@@ -71,7 +71,7 @@ SLIDES = [
 ("Спасибо за внимание!", "Литература XIX века напоминает: за историческими событиями всегда стоят человеческие судьбы.", [("Выполнил",AUTHOR),("Проверила",REVIEWER),("Главная мысль","Классическая литература помогает лучше понимать человека, общество и самих себя.")]),
 ]
 
-# Soft editorial palette inspired by the original first edition.
+# Art-directed visual system: archival paper, ink, burgundy and antique brass.
 BG = RGBColor(247,244,237)
 INK = RGBColor(56,59,60)
 MUTED = RGBColor(119,122,117)
@@ -119,99 +119,201 @@ def add_circle(slide, x, y, d, fill, outline=None):
 def build_pptx():
     prs=Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
     blank=prs.slide_layouts[6]
-    # Cover
-    s=prs.slides.add_slide(blank); s.background.fill.solid(); s.background.fill.fore_color.rgb=BG
-    rect(s,9.25,0,4.1,7.5,PALE,False)
-    add_text(s,"ЛИТЕРАТУРА  /  ИСКУССТВО",.85,.72,6,.3,11,BURG,True)
-    add_text(s,"Литературное\nискусство XIX века",.85,1.55,7.8,2.3,37,INK,True)
-    rect(s,.9,4.25,1.1,.055,BURG,False)
-    add_text(s,"Эпоха великих авторов, новых идей\nи литературных направлений",.9,4.62,6.6,.9,17,MUTED)
-    add_text(s,"Выполнил: "+AUTHOR,.9,6.18,6,.28,11,INK,True)
-    add_text(s,"Проверила: "+REVIEWER,.9,6.53,7,.28,11,MUTED)
-    circ=s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(10.25), Inches(1.0), Inches(1.9), Inches(1.9))
-    circ.fill.solid(); circ.fill.fore_color.rgb=BURG; circ.line.fill.background()
-    add_text(s,"XIX",10.25,1.58,1.9,.5,27,WHITE,True,PP_ALIGN.CENTER)
-    add_text(s,"РОМАНТИЗМ\nРЕАЛИЗМ\nНОВЫЕ ТЕЧЕНИЯ",10.0,3.45,2.8,1.3,14,INK,True)
-    add_text(s,"1801 — 1900",10.0,6.35,2.7,.3,11,MUTED,True)
-    # Content slides
-    for idx,(title,lead,points) in enumerate(SLIDES, start=2):
+    # Cover: quiet archival paper meets a strong typographic title.
+    s=prs.slides.add_slide(blank); s.background.fill.solid(); s.background.fill.fore_color.rgb=DARK
+    rect(s,9.25,0,4.083,7.5,BURG,False)
+    rect(s,9.48,.22,3.63,7.06,DARK,False)
+    for k in range(7):
+        add_rule(s,9.83+k*.39,.72,9.83+k*.39,6.72,RGBColor(92,96,91),.55)
+    add_text(s,"БОЛЬШАЯ ЛИТЕРАТУРНАЯ ЭПОХА     /     1801—1900",.82,.62,7.8,.28,9,GOLD,True)
+    add_rule(s,.84,1.12,2.1,1.12,GOLD,2)
+    add_text(s,"Литературное\nискусство",.82,1.55,8.2,1.75,43,WHITE,True,font="Georgia")
+    add_text(s,"XIX века",.87,3.42,6,.64,30,GOLD,True,font="Georgia")
+    add_text(s,"РОМАНТИЗМ  ·  РЕАЛИЗМ  ·  НОВЫЕ ХУДОЖЕСТВЕННЫЕ МИРЫ",.9,4.35,7.9,.36,10,RGBColor(225,224,216),True)
+    rect(s,.9,5.12,6.9,.012,RGBColor(105,108,101),False)
+    add_text(s,"ПУТЕШЕСТВИЕ ПО ЛИТЕРАТУРЕ, ИЗМЕНИВШЕЙ МИР",.9,5.42,7.2,.3,9,RGBColor(213,210,201),True)
+    add_text(s,"Выполнил: "+AUTHOR,.9,6.35,5.8,.25,10,WHITE,True)
+    add_text(s,"Проверила: "+REVIEWER,.9,6.7,6.5,.25,9,RGBColor(220,216,207))
+    add_circle(s,10.28,1.1,2.0,BURG,GOLD)
+    add_text(s,"XIX",10.28,1.72,2,.55,31,WHITE,True,PP_ALIGN.CENTER,"Georgia")
+    add_text(s,"ВЕК",10.28,2.35,2,.25,9,GOLD,True,PP_ALIGN.CENTER)
+    add_rule(s,10.05,3.55,12.55,3.55,GOLD,1)
+    for i,(a,b) in enumerate([("I","РОМАНТИЗМ"),("II","РЕАЛИЗМ"),("III","МОДЕРНЫЕ ТЕЧЕНИЯ")]):
+        yy=3.92+i*.62
+        add_text(s,a,10.05,yy,.35,.24,9,GOLD,True,font="Georgia")
+        add_text(s,b,10.55,yy,2.1,.24,9,WHITE,True)
+    add_text(s,"50 СЛАЙДОВ О ЛИТЕРАТУРЕ И ЧЕЛОВЕКЕ",10.05,6.28,2.5,.48,8,RGBColor(220,216,207),True)
+
+    accents=[BURG,SAGE,BLUE]
+    fills=[PALE,SOFT,RGBColor(232,235,227)]
+    def add_card(slide,x,y,w,h,index,heading,body,variant=0,large=False):
+        rect(slide,x,y,w,h,fills[variant%3],True)
+        if large:
+            add_circle(slide,x+.20,y+.18,.46,accents[variant%3])
+            add_text(slide,str(index).zfill(2),x+.20,y+.31,.46,.15,8.5,WHITE,True,PP_ALIGN.CENTER,"Georgia")
+            add_text(slide,heading,x+.22,y+.78,w-.44,.48,17,INK,True,font="Georgia")
+            add_rule(slide,x+.22,y+1.12,x+w-.22,y+1.12,RGBColor(205,197,182),.8)
+            add_text(slide,body,x+.22,y+1.34,w-.44,max(.45,h-1.52),9.1,MUTED)
+        else:
+            add_text(slide,str(index).zfill(2),x+.22,y+.12,.35,.16,8,accents[variant%3],True,font="Georgia")
+            add_text(slide,heading,x+.22,y+.34,w-.44,.3,11.2,INK,True,font="Georgia")
+            add_text(slide,body,x+.22,y+.72,w-.44,max(.3,h-.84),8.5,MUTED)
+
+    def add_focus(slide,lead_text,y=5.72,h=.72):
+        rect(slide,.56,y,12.02,h,DARK,True)
+        add_text(slide,"В ФОКУСЕ",.82,y+.23,1.05,.18,8,GOLD,True)
+        insight=lead_text if len(lead_text)<155 else lead_text[:152].rsplit(" ",1)[0]+"…"
+        add_text(slide,insight,2.0,y+.17,9.95,.38,8.7,WHITE)
+
+    total=len(SLIDES)
+    for n,(title,lead,points) in enumerate(SLIDES,start=2):
+        page=n-1
         s=prs.slides.add_slide(blank); s.background.fill.solid(); s.background.fill.fore_color.rgb=BG
-        add_text(s,"ЛИТЕРАТУРНОЕ ИСКУССТВО  •  XIX ВЕК",.72,.32,7,.22,8,MUTED,True)
-        add_text(s,f"{idx:02d}",12.0,.3,.55,.25,9,BURG,True,PP_ALIGN.RIGHT)
-        line=s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(.72), Inches(.72), Inches(12.6), Inches(.72))
-        line.line.color.rgb=PALE; line.line.width=Pt(1)
-        add_text(s,title,.82,1.02,11.6,.68,27,INK,True)
-        add_text(s,lead,.85,1.82,11.2,.72,13,MUTED)
-        # Three editorial cards
-        for j,(head,body) in enumerate(points):
-            col=j%2; row=j//2
-            x=.85+col*6.05; y=2.85+row*1.62
-            w=5.55 if len(points)>2 else 5.55
-            h=1.35
-            rect(s,x,y,w,h,PALE if j%2==0 else RGBColor(237,232,222))
-            add_text(s,head.upper(),x+.22,y+.18,w-.44,.25,9,BURG if j%2==0 else SAGE,True)
-            add_text(s,body,x+.22,y+.52,w-.44,.68,11,INK)
-        # Closing accent and footer
-        add_text(s,"ЛИТЕРАТУРА XIX ВЕКА",.82,7.12,4,.18,7,MUTED,True)
-        add_text(s,f"{idx-1:02d} / 49",11.45,7.1,1.1,.18,7,MUTED,False,PP_ALIGN.RIGHT)
+        rect(s,0,0,.16,7.5,BURG,False)
+        add_text(s,"XIX",.34,.32,.65,.28,10,BURG,True,font="Georgia")
+        add_text(s,"ЛИТЕРАТУРА  /  ИСТОРИЯ И ИДЕИ",1.08,.36,6.7,.2,8,MUTED,True)
+        add_text(s,f"{page:02d}",11.65,.18,1.0,.62,25,PALE,True,PP_ALIGN.RIGHT,"Georgia")
+        add_rule(s,.38,.78,12.62,.78,PALE,.9)
+        add_text(s,title,.52,1.02,11.3,.66,25,INK,True,font="Georgia")
+        add_text(s,lead,.56,1.78,11.4,.68,12,MUTED)
+        layout=(page-1)%4
+
+        if layout==0:
+            # Classic three-part editorial spread.
+            rect(s,.56,2.62,.12,.31,BURG,False)
+            add_text(s,"ГЛАВНЫЕ ИДЕИ",.82,2.66,2.4,.2,8,BURG,True)
+            card_y=3.05; card_h=2.35; card_w=3.86; gap=.22
+            for j,(head,body) in enumerate(points):
+                x=.56+j*(card_w+gap)
+                add_card(s,x,card_y,card_w,card_h,j+1,head,body,j)
+            add_focus(s,lead,5.68,.82)
+
+        elif layout==1:
+            # A strong introductory column with three compact reading rows.
+            rect(s,.56,2.55,3.38,3.02,SOFT,True)
+            add_text(s,"КОНТЕКСТ ЭПОХИ",.84,2.82,2.7,.22,8,BURG,True)
+            add_text(s,"XIX",.82,3.18,2.7,.72,38,PALE,True,font="Georgia")
+            add_rule(s,.84,4.02,3.62,4.02,RGBColor(205,197,182),1)
+            add_text(s,lead,.84,4.2,2.78,1.08,10.2,INK)
+            for j,(head,body) in enumerate(points):
+                y=2.55+j*1.02
+                rect(s,4.18,y,8.4,.88,fills[j],True)
+                add_circle(s,4.4,y+.2,.46,accents[j])
+                add_text(s,str(j+1).zfill(2),4.4,y+.33,.46,.15,8,WHITE,True,PP_ALIGN.CENTER,"Georgia")
+                add_text(s,head,5.05,y+.13,2.35,.28,12,INK,True,font="Georgia")
+                add_text(s,body,7.48,y+.12,4.8,.58,8.6,MUTED)
+            add_focus(s,lead,5.78,.72)
+
+        elif layout==2:
+            # One dominant idea supported by two smaller side notes.
+            add_card(s,.56,2.58,7.55,2.92,1,points[0][0],points[0][1],0,True)
+            add_card(s,8.38,2.58,4.2,1.34,2,points[1][0],points[1][1],1)
+            add_card(s,8.38,4.16,4.2,1.34,3,points[2][0],points[2][1],2)
+            add_focus(s,lead,5.72,.78)
+
+        else:
+            # A large editorial introduction above a three-part lower sequence.
+            rect(s,.56,2.55,7.42,1.38,PALE,True)
+            add_text(s,"«",.82,2.63,.5,.55,34,BURG,True,font="Georgia")
+            add_text(s,lead,.82,3.12,6.78,.62,11,INK,False,font="Georgia")
+            rect(s,8.2,2.55,4.38,1.38,SOFT,True)
+            add_text(s,"ИДЕЯ СТОЛЕТИЯ",8.48,2.78,3.7,.2,8,BURG,True)
+            add_text(s,"Личность · общество · время",8.48,3.13,3.7,.45,13,INK,True,font="Georgia")
+            card_y=4.2; card_h=1.45; card_w=3.86; gap=.22
+            for j,(head,body) in enumerate(points):
+                x=.56+j*(card_w+gap)
+                rect(s,x,card_y,card_w,card_h,fills[j],True)
+                add_text(s,str(j+1).zfill(2),x+.2,card_y+.17,.45,.18,9,accents[j],True,font="Georgia")
+                add_text(s,head,x+.2,card_y+.43,card_w-.4,.34,11,INK,True,font="Georgia")
+                add_text(s,body,x+.2,card_y+.84,card_w-.4,.48,8.1,MUTED)
+            add_focus(s,lead,5.82,.68)
+
+        add_rule(s,.56,6.75,12.58,6.75,PALE,.8)
+        add_text(s,"ЛИТЕРАТУРНОЕ НАСЛЕДИЕ  ·  XIX СТОЛЕТИЕ",.58,6.94,5.5,.18,7,MUTED,True)
+        add_text(s,f"{page:02d}  /  {total}",11.2,6.91,1.35,.2,8,BURG,True,PP_ALIGN.RIGHT)
+        rect(s,.56,7.24,12.02,.035,PALE,False)
+        rect(s,.56,7.24,12.02*page/total,.035,BURG,False)
     assert len(prs.slides)==50, f"Expected 50 slides, got {len(prs.slides)}"
     prs.save(os.path.join(OUT,"Literaturnoe-iskusstvo-XIX-veka.pptx"))
 
 def build_pdf():
-    font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"; bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    serif="/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"; serif_bold="/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
     if os.path.exists(font):
-        pdfmetrics.registerFont(TTFont("Deck",font)); pdfmetrics.registerFont(TTFont("DeckB",bold))
-        F,FB="Deck","DeckB"
-    else: F,FB="Helvetica","Helvetica-Bold"
+        pdfmetrics.registerFont(TTFont("Deck",font)); pdfmetrics.registerFont(TTFont("DeckB",bold)); F,FB="Deck","DeckB"
+        if os.path.exists(serif) and os.path.exists(serif_bold):
+            pdfmetrics.registerFont(TTFont("DeckSerif",serif)); pdfmetrics.registerFont(TTFont("DeckSerifB",serif_bold)); FS,FSB="DeckSerif","DeckSerifB"
+        else: FS,FSB=F,FB
+    else: F,FB,FS,FSB="Helvetica","Helvetica-Bold","Helvetica","Helvetica-Bold"
     page=(13.333*inch,7.5*inch)
-    bg=colors.HexColor("#F6F3EC"); ink=colors.HexColor("#23272A"); muted=colors.HexColor("#696C69")
-    burg=colors.HexColor("#843A42"); pale=colors.HexColor("#E5E0D5"); sage=colors.HexColor("#738477")
-    title=ParagraphStyle("title",fontName=FB,fontSize=25,leading=30,textColor=ink,spaceAfter=8)
-    lead=ParagraphStyle("lead",fontName=F,fontSize=11,leading=16,textColor=muted,spaceAfter=10)
-    head=ParagraphStyle("head",fontName=FB,fontSize=8,leading=11,textColor=burg,spaceAfter=5)
-    body=ParagraphStyle("body",fontName=F,fontSize=10,leading=14,textColor=ink)
+    bg=colors.HexColor("#F7F4ED"); ink=colors.HexColor("#383B3C"); muted=colors.HexColor("#777A75")
+    burg=colors.HexColor("#9B7476"); pale=colors.HexColor("#ECE7DE"); sage=colors.HexColor("#9AA59A")
+    gold=colors.HexColor("#BEAE8F"); dark=colors.HexColor("#454848"); soft=colors.HexColor("#F1EDE5")
     def esc(t): return t.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
     def onpage(c,d):
-        c.saveState(); c.setFillColor(bg); c.rect(0,0,page[0],page[1],fill=1,stroke=0)
+        c.saveState()
         if d.page==1:
-            c.setFillColor(pale); c.rect(page[0]*.695,0,page[0]*.305,page[1],fill=1,stroke=0)
+            c.setFillColor(dark); c.rect(0,0,page[0],page[1],fill=1,stroke=0)
+            c.setFillColor(burg); c.rect(page[0]*.694,0,page[0]*.306,page[1],fill=1,stroke=0)
+            c.setFillColor(dark); c.rect(page[0]*.712,.22*inch,page[0]*.272,page[1]-.44*inch,fill=1,stroke=0)
+            c.setStrokeColor(gold); c.setLineWidth(1.2); c.circle(page[0]*.85,page[1]*.73,.78*inch,stroke=1,fill=0)
+            c.setFillColor(burg); c.circle(page[0]*.85,page[1]*.73,.72*inch,stroke=0,fill=1)
+            c.setFillColor(colors.white); c.setFont(FSB,27); c.drawCentredString(page[0]*.85,page[1]*.715,"XIX")
         else:
-            c.setStrokeColor(pale); c.line(42,28,page[0]-42,28)
-            c.setFont(F,7); c.setFillColor(muted); c.drawString(42,16,"ЛИТЕРАТУРНОЕ ИСКУССТВО XIX ВЕКА")
-            c.drawRightString(page[0]-42,16,f"{d.page:02d} / 50")
+            c.setFillColor(bg); c.rect(0,0,page[0],page[1],fill=1,stroke=0)
+            c.setFillColor(burg); c.rect(0,0,.16*inch,page[1],fill=1,stroke=0)
+            c.setStrokeColor(pale); c.setLineWidth(.7); c.line(.38*inch,.38*inch,page[0]-.38*inch,.38*inch)
+            c.setFillColor(muted); c.setFont(F,6.5); c.drawString(.38*inch,.20*inch,"ЛИТЕРАТУРНОЕ НАСЛЕДИЕ  ·  XIX СТОЛЕТИЕ")
+            c.drawRightString(page[0]-.38*inch,.20*inch,f"{d.page-1:02d}  /  49")
+            c.setFillColor(pale); c.rect(.38*inch,.10*inch,page[0]-.76*inch,.025*inch,fill=1,stroke=0)
+            c.setFillColor(burg); c.rect(.38*inch,.10*inch,(page[0]-.76*inch)*(d.page-1)/49,.025*inch,fill=1,stroke=0)
         c.restoreState()
-    story=[]
-    cover_k=ParagraphStyle("coverk",fontName=FB,fontSize=10,leading=14,textColor=burg)
-    cover_t=ParagraphStyle("covert",fontName=FB,fontSize=34,leading=42,textColor=ink)
-    cover_m=ParagraphStyle("coverm",fontName=F,fontSize=10,leading=15,textColor=muted)
-    story += [Spacer(1,1.0*inch),Paragraph("ЛИТЕРАТУРА  /  ИСКУССТВО",cover_k),Spacer(1,.35*inch),
-              Paragraph("Литературное<br/>искусство XIX века",cover_t),Spacer(1,.2*inch),
-              Paragraph("Эпоха великих авторов, новых идей и литературных направлений",lead),
-              Spacer(1,1.55*inch),Paragraph("<b>Выполнил:</b> "+esc(AUTHOR),cover_m),
-              Paragraph("<b>Проверила:</b> "+esc(REVIEWER),cover_m),PageBreak()]
-    for n,(t,l,pts) in enumerate(SLIDES,start=2):
-        story += [Spacer(1,.15*inch),Paragraph(esc(t),title),Paragraph(esc(l),lead),Spacer(1,.12*inch)]
+    styles={
+      "title":ParagraphStyle("t",fontName=FSB,fontSize=24,leading=29,textColor=ink),
+      "lead":ParagraphStyle("l",fontName=F,fontSize=10.5,leading=15,textColor=muted),
+      "head":ParagraphStyle("h",fontName=FSB,fontSize=11,leading=14,textColor=ink),
+      "body":ParagraphStyle("b",fontName=F,fontSize=8.6,leading=12,textColor=muted),
+      "small":ParagraphStyle("s",fontName=FB,fontSize=7,leading=9,textColor=burg),
+      "coverk":ParagraphStyle("ck",fontName=FB,fontSize=9,leading=13,textColor=gold),
+      "covert":ParagraphStyle("ct",fontName=FSB,fontSize=34,leading=41,textColor=colors.white),
+      "covers":ParagraphStyle("cs",fontName=FB,fontSize=19,leading=24,textColor=gold),
+      "coverm":ParagraphStyle("cm",fontName=F,fontSize=9,leading=14,textColor=colors.HexColor("#C0C5C2"))
+    }
+    story=[Spacer(1,.72*inch),Paragraph("БОЛЬШАЯ ЛИТЕРАТУРНАЯ ЭПОХА  /  1801—1900",styles["coverk"]),
+      Spacer(1,.32*inch),Paragraph("Литературное<br/>искусство",styles["covert"]),Spacer(1,.12*inch),
+      Paragraph("XIX века",styles["covers"]),Spacer(1,.3*inch),
+      Paragraph("РОМАНТИЗМ  ·  РЕАЛИЗМ  ·  НОВЫЕ ХУДОЖЕСТВЕННЫЕ МИРЫ",styles["coverm"]),
+      Spacer(1,1.45*inch),Paragraph("<b>Выполнил:</b> "+esc(AUTHOR),styles["coverm"]),
+      Paragraph("<b>Проверила:</b> "+esc(REVIEWER),styles["coverm"]),PageBreak()]
+    for n,(t,lead_text,pts) in enumerate(SLIDES,start=2):
+        story += [Spacer(1,.16*inch),Paragraph(esc(t),styles["title"]),Spacer(1,.10*inch),
+                  Paragraph(esc(lead_text),styles["lead"]),Spacer(1,.25*inch),
+                  Paragraph("<font color='#842B37'><b>ГЛАВНЫЕ ИДЕИ</b></font>",styles["small"]),Spacer(1,.12*inch)]
         cells=[]
-        for h,b in pts:
-            cells.append([Paragraph(esc(h.upper()),head),Paragraph(esc(b),body)])
-        if len(cells)==3:
-            grid=[[cells[0],cells[1]],[cells[2], ""]]
-        else:
-            grid=[[cells[0],cells[1]]]
-        table=Table(grid,colWidths=[page[0]*.43,page[0]*.43],rowHeights=None)
-        table.setStyle(TableStyle([
-            ("BACKGROUND",(0,0),(-1,-1),pale),("VALIGN",(0,0),(-1,-1),"TOP"),
-            ("BOX",(0,0),(-1,-1),.5,colors.white),("INNERGRID",(0,0),(-1,-1),5,bg),
-            ("LEFTPADDING",(0,0),(-1,-1),16),("RIGHTPADDING",(0,0),(-1,-1),16),
-            ("TOPPADDING",(0,0),(-1,-1),14),("BOTTOMPADDING",(0,0),(-1,-1),14)
-        ]))
-        story.append(table)
-        if n < 50:
-            story.append(PageBreak())
+        for i,(h,b) in enumerate(pts):
+            cells.append([Paragraph(f"<font color='#{['842B37','697E70','4B5E6C'][i]}'><b>0{i+1}</b></font>",styles["small"]),
+              Spacer(1,.10*inch),Paragraph(esc(h),styles["head"]),Spacer(1,.08*inch),
+              Paragraph("<font size='6.5'>КЛЮЧЕВОЙ АСПЕКТ</font>",styles["small"]),Spacer(1,.07*inch),
+              Paragraph(esc(b),styles["body"])])
+        cards=Table([cells],colWidths=[3.88*inch]*3,rowHeights=[2.45*inch])
+        cards.setStyle(TableStyle([("BACKGROUND",(0,0),(0,0),pale),("BACKGROUND",(1,0),(1,0),soft),
+          ("BACKGROUND",(2,0),(2,0),colors.HexColor("#E8EBE3")),("BOX",(0,0),(-1,-1),.5,colors.white),
+          ("INNERGRID",(0,0),(-1,-1),5,bg),("VALIGN",(0,0),(-1,-1),"TOP"),
+          ("LEFTPADDING",(0,0),(-1,-1),14),("RIGHTPADDING",(0,0),(-1,-1),14),
+          ("TOPPADDING",(0,0),(-1,-1),14),("BOTTOMPADDING",(0,0),(-1,-1),10)]))
+        story += [cards,Spacer(1,.25*inch)]
+        insight=esc(lead_text if len(lead_text)<155 else lead_text[:152].rsplit(" ",1)[0]+"…")
+        call=Table([[Paragraph("<font color='#BE9A60'><b>В ФОКУСЕ</b></font>",styles["small"]),
+                     Paragraph(f"<font color='white'>{insight}</font>",ParagraphStyle(f"white{n}",fontName=F,fontSize=8.2,leading=11,textColor=colors.white))]],
+                   colWidths=[1.25*inch,10.3*inch],rowHeights=[.68*inch])
+        call.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),dark),("VALIGN",(0,0),(-1,-1),"MIDDLE"),
+          ("LEFTPADDING",(0,0),(-1,-1),12),("RIGHTPADDING",(0,0),(-1,-1),12),
+          ("TOPPADDING",(0,0),(-1,-1),8),("BOTTOMPADDING",(0,0),(-1,-1),8)]))
+        story.append(call)
+        if n<50: story.append(PageBreak())
     doc=SimpleDocTemplate(os.path.join(OUT,"Literaturnoe-iskusstvo-XIX-veka.pdf"),pagesize=page,
-        rightMargin=.55*inch,leftMargin=.55*inch,topMargin=.5*inch,bottomMargin=.55*inch,
-        title="Литературное искусство XIX века",author=AUTHOR)
+      rightMargin=.38*inch,leftMargin=.38*inch,topMargin=.42*inch,bottomMargin=.62*inch,
+      title="Литературное искусство XIX века",author=AUTHOR)
     doc.build(story,onFirstPage=onpage,onLaterPages=onpage)
 
 if __name__=="__main__":
